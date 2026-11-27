@@ -1,0 +1,111 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Guia de estudo — Eventos Java</title><style>@page{size:A4;margin:18mm}*{box-sizing:border-box}body{font:10.5pt/1.48 Arial,sans-serif;color:#1e293b}h1{font-size:23pt;color:#123252}h2{font-size:16pt;color:#0f766e;margin-top:24px}h3{font-size:12pt}table{width:100%;border-collapse:collapse;font-size:9pt;margin:14px 0}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left}th{background:#e2e8f0}tr{break-inside:avoid}pre{font:9pt/1.4 Consolas,monospace;white-space:pre-wrap;background:#f1f5f9;padding:12px;border:1px solid #cbd5e1}img{max-width:100%}a{color:#0f766e;overflow-wrap:anywhere}.cover{page-break-after:always;padding-top:45mm}.chapter{page-break-before:always}h1,h2,h3{break-after:avoid}.diagram{width:100%;max-height:230mm;object-fit:contain}.note{border-left:4px solid #0f766e;padding:10px;background:#f0fdfa}</style></head><body><h1>Guia do código, passo a passo</h1>
+<p>Abra o projeto no VS Code com a extensão Java ou na IDE utilizada em aula. Estude na ordem abaixo. Não tente decorar as dez classes de uma vez.</p>
+<h2>1. Entenda os objetos antes do menu</h2>
+<h3>Participante</h3>
+<p>Arquivo: src/br/edu/eventos/modelo/Participante.java.</p>
+<p>Representa uma pessoa cadastrada: id, nome e e-mail. O construtor exige um objeto válido. O id é final porque identifica o cadastro.</p>
+<pre>Participante ana = new Participante(1, &quot;Ana Exemplo&quot;, &quot;ana@example.com&quot;);</pre>
+<p>Participante é a <strong>classe</strong>; ana é uma <strong>referência</strong> para um objeto dessa classe. Outro participante é outro objeto, embora siga o mesmo modelo.</p>
+<p>Os campos private não são acessados diretamente pelo menu. Getters leem; setters validam antes de alterar. Isso é <strong>encapsulamento</strong>.</p>
+<p>O serviço ainda controla regras entre objetos: por exemplo, se outro participante já usa o e-mail. Um setter sozinho não conhece toda a coleção.</p>
+<h3>Evento</h3>
+<p>Contém id, título, data/hora, capacidade e local. LocalDateTime representa data e hora do evento sem fuso horário. Aqui todos usam o horário local do computador.</p>
+<p>O construtor chama os setters de validação. Capacidade 0 é recusada no modelo. A decisão de exigir data futura fica no serviço porque depende do momento da operação.</p>
+<h2>2. Veja a herança funcionando</h2>
+<p>Arquivo: modelo/EventoOnline.java.</p>
+<pre>public class EventoOnline extends Evento</pre>
+<p>EventoOnline <strong>é um Evento</strong>. Reutiliza id, título, data e capacidade. Acrescenta link, chama o construtor da classe base com super(...) e sobrescreve getDescricaoLocal().</p>
+<pre>Evento evento = new EventoOnline(2, &quot;Palestra&quot;, data, 20, &quot;https://exemplo.com/sala&quot;);
+System.out.println(evento.getDescricaoLocal());</pre>
+<p>A referência é do tipo Evento, mas o objeto é EventoOnline. O Java escolhe a versão sobrescrita em tempo de execução: isso é <strong>polimorfismo</strong>.</p>
+<p>Evento.toString() chama getDescricaoLocal(). Por isso a mesma listagem mostra &quot;Presencial: ...&quot; ou &quot;Online: ...&quot; sem duplicar todo o método de apresentação.</p>
+<p><strong>Exercício:</strong> explique o papel de super, extends e @Override sem olhar o texto.</p>
+<h2>3. Entenda a relação entre evento e pessoa</h2>
+<p>Arquivo: modelo/Inscricao.java.</p>
+<p>Inscricao contém seu próprio id, eventoId, participanteId, criadaEm e ativa. É a ligação entre os dois cadastros.</p>
+<p>Uma pessoa pode estar em vários eventos; um evento pode ter várias pessoas. Isso é uma relação <strong>muitos para muitos</strong>, representada pela classe Inscricao.</p>
+<p>Armazenamos os ids na ligação. Para mostrar nomes/títulos, o serviço busca os objetos nas listas em memória. Não há consulta ao arquivo.</p>
+<p>Cancelar cria uma versão com ativa = false e preserva os outros campos. A inscrição não é apagada. Uma reinscrição recebe outro id e mantém o histórico anterior.</p>
+<h2>4. Leia DadosSistema</h2>
+<p>Agrupa três coleções List, implementadas por ArrayList.</p>
+<ul><li>List é o contrato da coleção.</li><li>ArrayList é uma implementação que guarda uma sequência de elementos.</li><li>List&lt;Evento&gt; só aceita objetos compatíveis com Evento, incluindo EventoOnline.</li></ul>
+<p>O objeto DadosSistema é o retrato salvo no arquivo. Não representa uma tabela SQL.</p>
+<p>Seu construtor de cópia copia as listas, não faz cópia profunda dos objetos. As consultas públicas do serviço criam novas instâncias dos modelos mutáveis, evitando que o menu altere o estado interno sem passar pelas regras.</p>
+<h2>5. Concentre-se no serviço</h2>
+<p>Arquivo: servico/SistemaEventos.java.</p>
+<p>É a classe central para a apresentação: conhece os objetos e as regras.</p>
+<h3>Rastreie inscrever</h3>
+<ul><li>eventoInterno confirma que o evento existe.</li><li>participanteInterno confirma que a pessoa existe.</li><li>exigirDataFutura impede inscrição em evento iniciado.</li><li>O laço procura inscrição ativa da mesma pessoa no mesmo evento.</li><li>totalAtivas conta as ocupações; a capacidade é conferida.</li><li>O programa calcula um id e cria a inscrição.</li><li>Adiciona o objeto à lista e marca alterado = true.</li></ul>
+<p><strong>Não existe abrir/ler/gravar arquivo nesse fluxo.</strong></p>
+<p>Os ids são calculados pelo maior id ainda presente na coleção + 1. Não são posições da lista e não têm setter. Um cadastro removido sem histórico pode permitir reaproveitamento futuro daquele número; o sistema não promete sequência histórica global. Inscrições nunca são removidas, então seus ids não são reaproveitados.</p>
+<h3>Cuidado com a ordem</h3>
+<p>Todas as verificações precisam ocorrer antes do add. Do contrário, uma operação recusada poderia deixar a lista modificada.</p>
+<p>Editar evento primeiro valida a capacidade e cria o novo objeto. Só depois usa set na lista para substituir o anterior.</p>
+<h2>6. Interface de persistência</h2>
+<p>Arquivo: persistencia/RepositorioDados.java.</p>
+<p>Define carregar() e salvar(DadosSistema). O serviço depende desse <strong>contrato</strong>. Ele não precisa conhecer ObjectInputStream ou o caminho físico do arquivo.</p>
+<p>RepositorioArquivo é a implementação real. RepositorioEspiao, nos testes, implementa a mesma interface e conta chamadas. Isso é outro exemplo de polimorfismo.</p>
+<p><strong>Por que ajuda?</strong> É possível testar as regras sem um arquivo real.</p>
+<h2>7. Memória antes de arquivo</h2>
+<p>Leia MEMORIA-E-ARQUIVO.md. No serviço existem só dois pontos de acesso ao repositório:</p>
+<ul><li>Construtor: carregar.</li><li>Método salvar: salvar.</li></ul>
+<p>Os outros métodos usam as coleções de DadosSistema.</p>
+<p>Serializable é uma interface marcadora: permite gravar o estado do objeto. serialVersionUID identifica uma versão serializável da classe. Não confunda Serializable com RepositorioDados: uma marca compatibilidade com serialização, a outra define métodos do nosso projeto.</p>
+<p>RepositorioArquivo usa try-with-resources para fechar os fluxos, inclusive em erro. Ao salvar, escreve em um temporário e depois substitui o destino. A tentativa de movimento atômico depende do sistema de arquivos; existe alternativa sem essa garantia.</p>
+<p>O filtro de desserialização limita tipos, profundidade e quantidade de objetos. É um bônus técnico, não o mecanismo das regras de negócio. A validação posterior rejeita ids repetidos, vínculos inexistentes e lotação inválida.</p>
+<h2>8. Erros não são todos iguais</h2>
+<p>RegraNegocioException: pedido recusado por regra, como evento lotado.</p>
+<p>IOException: problema de arquivo, como falta de permissão para salvar.</p>
+<p>NumberFormatException: texto não pôde virar número.</p>
+<p>DateTimeParseException: data/hora inválida, incluindo 31 de fevereiro.</p>
+<p>O menu trata esses casos e mostra mensagens. Se salvar falhar durante o uso, mantém a sessão para tentar de novo. Se falhar na abertura, Aplicacao encerra sem sobrescrever o original.</p>
+<h2>9. Estude MenuConsole por último</h2>
+<p>O menu lê linhas completas com Scanner.nextLine(). Isso evita a confusão de misturar nextInt() com nextLine() e deixar uma quebra de linha pendente.</p>
+<p>inteiro() tenta converter e confere o intervalo. dataHora() usa um formato estrito. Os loops repetem a pergunta quando o formato é inválido.</p>
+<p>Os métodos de menu chamam SistemaEventos. Eles não contêm a regra de lotação nem acessam Files. PrintStream e Scanner são passados ao construtor, permitindo testar entrada e saída sem alguém digitando.</p>
+<h2>10. Aplicacao junta tudo</h2>
+<ul><li>Interpreta argumentos opcionais.</li><li>Define a base e obtém uma trava para uma sessão por arquivo.</li><li>Cria repositório → serviço → menu.</li><li>Executa o menu.</li><li>Fecha os recursos.</li></ul>
+<p>O modo --demo só semeia uma base vazia. demonstracao.bat usa outro arquivo. Não inventa um banco de dados e não modifica a base normal.</p>
+<h2>11. equals, hashCode e toString</h2>
+<p><strong>toString:</strong> texto legível para depuração/listagem, não formato de persistência.</p>
+<p><strong>equals:</strong> igualdade lógica. Nos modelos com id, duas referências podem representar o mesmo cadastro. Comparar com == testa se é a mesma referência.</p>
+<p><strong>hashCode:</strong> objetos considerados iguais precisam ter o mesmo hash. A regra acompanha equals, mesmo sem usar HashMap para guardar os cadastros.</p>
+<p>Evento e EventoOnline compartilham a identidade do evento. A subclasse mantém o mesmo contrato, evitando igualdade assimétrica.</p>
+<p>DadosSistema compara suas listas; não é uma comparação profunda de todos os campos porque o equals dos modelos usa id. Não use essa comparação para detectar edições.</p>
+<p>RepositorioArquivo compara caminhos normalizados. Menu, serviço, aplicação e exceções usam identidade: duas sessões/ocorrências diferentes não viram iguais só porque estão configuradas do mesmo jeito. Os métodos explícitos atendem ao pedido literal do PDF sem inventar uma igualdade de domínio para classes técnicas.</p>
+<h2>12. Pontos extras: estude depois do básico</h2>
+<ul><li>Filtro de objetos na carga.</li><li>Trava de arquivo.</li><li>Movimento atômico e fallback.</li><li>Referência de método Comparator.comparing(Evento::getDataHora).</li><li>Teste espião e GitHub Actions.</li></ul>
+<p>Esses recursos são pequenos complementos. Primeiro domine classe, objeto, encapsulamento, herança, interface, listas, regras e persistência.</p>
+<h2>Exercícios para conferir entendimento</h2>
+<ul><li>Troque a capacidade da oficina de 2 para 3 e preveja o efeito.</li><li>Acrescente uma validação de limite máximo no nome e crie um teste.</li><li>Explique por que apagar o laço de duplicidade é um erro.</li><li>Mostre exatamente quais linhas leem/gravam o arquivo.</li><li>Sem executar, descreva o resultado de cancelar e reinscrever.</li><li>Faça uma pequena alteração real em branch e explique o diff ao grupo.</li></ul><section class="chapter"><h1>Perguntas para ensaiar com o professor</h1>
+<p>Tente responder primeiro sem olhar. Depois compare com a explicação.</p>
+<table><tr><th>Pergunta</th><th>Resposta esperada</th></tr><tr><td>Qual problema vocês resolvem?</td><td>Organizar eventos/pessoas/inscrições, evitando duplicidade e excesso de vagas.</td></tr><tr><td>Qual é a principal regra de negócio?</td><td>Não aceitar mais inscrições ativas que a capacidade do evento.</td></tr><tr><td>Validar e-mail é suficiente como regra do tema?</td><td>Não. Também há decisões entre objetos: lotação, duplicidade, cancelamento e histórico.</td></tr><tr><td>Onde estão as regras?</td><td>SistemaEventos. O menu só pede informações e chama o serviço.</td></tr><tr><td>O cadastro modifica diretamente o arquivo?</td><td>Não. Adiciona um objeto à coleção em memória e marca a sessão como alterada.</td></tr><tr><td>Quando o arquivo é lido?</td><td>Uma vez, no construtor do serviço ao iniciar a sessão.</td></tr><tr><td>Quando é gravado?</td><td>Na opção Salvar e na saída normal, por salvar().</td></tr><tr><td>Como vocês provam que trabalham em memória?</td><td>Repositório espião: 1 carga e 0 gravações depois de várias operações, antes do salvar.</td></tr><tr><td>O que é classe?</td><td>Definição de atributos/comportamentos, como Evento.</td></tr><tr><td>O que é objeto?</td><td>Instância concreta, como a oficina de Java cadastrada.</td></tr><tr><td>O que é encapsulamento?</td><td>Ocultar estado interno e controlar acesso/alterações por métodos.</td></tr><tr><td>Onde existe herança?</td><td>EventoOnline extends Evento.</td></tr><tr><td>Por que a herança faz sentido?</td><td>Um evento online continua sendo um evento e reutiliza suas características comuns.</td></tr><tr><td>Onde está o polimorfismo?</td><td>getDescricaoLocal() sobrescrito; uma referência Evento pode executar o comportamento online.</td></tr><tr><td>O que faz super?</td><td>Acessa o construtor/comportamento da classe base.</td></tr><tr><td>O que faz @Override?</td><td>Indica sobrescrita e permite ao compilador conferir a assinatura.</td></tr><tr><td>O que é interface?</td><td>Contrato de métodos. RepositorioDados tem carregar e salvar.</td></tr><tr><td>Interface e herança são a mesma coisa?</td><td>Não. Herança reutiliza/especializa uma classe; interface define um contrato que implementações atendem.</td></tr><tr><td>Quais coleções vocês usam?</td><td>List com ArrayList para eventos, participantes e inscrições; Set auxiliar valida duplicidades na carga.</td></tr><tr><td>Por que uma classe Inscricao?</td><td>Representa a relação muitos-para-muitos e seus dados, como data e estado.</td></tr><tr><td>Como o cancelamento libera vaga?</td><td>A inscrição vira inativa; totalAtivas deixa de contá-la.</td></tr><tr><td>Por que não apagar a inscrição?</td><td>Para manter o histórico e distinguir uma reinscrição.</td></tr><tr><td>Por que não excluir evento com inscrição cancelada?</td><td>A inscrição histórica ainda precisa apontar para um evento existente.</td></tr><tr><td>Posso diminuir capacidade de 20 para 5 com 8 inscritos?</td><td>Não; o serviço recusa antes de alterar o evento.</td></tr><tr><td>O que diferencia equals de ==?</td><td>equals segue a identidade lógica definida; == compara referência.</td></tr><tr><td>Por que sobrescrever hashCode?</td><td>Para respeitar o contrato: objetos iguais devem ter o mesmo hash.</td></tr><tr><td>Por que o id é final?</td><td>Identidade não deve mudar depois de criar o objeto.</td></tr><tr><td>Por que a consulta devolve cópias?</td><td>Para impedir alteração indireta do estado sem passar pelas regras do serviço.</td></tr><tr><td>O que é Serializable?</td><td>Interface marcadora usada na gravação/recuperação de objetos Java.</td></tr><tr><td>O que faz serialVersionUID?</td><td>Define versão serializável da classe; não migra dados automaticamente.</td></tr><tr><td>O arquivo é banco de dados?</td><td>Não. É um arquivo de objetos serializados da aplicação local.</td></tr><tr><td>O que ocorre se o arquivo estiver inválido?</td><td>A abertura falha com mensagem e preserva o original.</td></tr><tr><td>Se salvar der erro, vocês perdem a memória?</td><td>Não; a sessão continua com alterações pendentes para tentar de novo.</td></tr><tr><td>Se fechar o terminal à força?</td><td>Alterações não salvas podem ser perdidas.</td></tr><tr><td>Por que usar try-with-resources?</td><td>Para fechar recursos também quando acontece exceção.</td></tr><tr><td>Qual exceção representa lotação?</td><td>RegraNegocioException.</td></tr><tr><td>Onde impedem 31 de fevereiro?</td><td>O parser de data/hora estrito do menu.</td></tr><tr><td>O .lock contradiz a regra de memória?</td><td>Não: só coordena uma sessão por base, não guarda nem consulta cadastros.</td></tr><tr><td>O sistema envia convite ou cria videoconferência?</td><td>Não. Link é somente um dado do cadastro online.</td></tr><tr><td>O que mudariam em uma versão futura?</td><td>Filtros, relatório exportável, interface gráfica ou outro repositório, preservando as regras.</td></tr></table>
+<h2>Desafio de rastreamento</h2>
+<p>Explique em voz alta, apontando os métodos:</p>
+<p>MenuConsole.menuInscricoes → SistemaEventos.inscrever → buscas nas listas → validações → new Inscricao → add na memória → posteriormente salvar.</p>
+<p>Depois encontre no teste o caso que falharia se a verificação de lotação fosse removida.</p>
+<h2>Se você não souber uma resposta</h2>
+<p>Não invente funcionamento que não existe. Abra a classe, encontre o método e explique o trecho. Treine especialmente os recursos que não foram vistos em aula.</p></section><section class="chapter"><h1>Roteiro de apresentação</h1>
+<p>Proposta de 8 a 10 minutos. Ajustem ao tempo informado pelo professor e preencham quem apresenta cada parte em EQUIPE.md. Não é necessário decorar o texto.</p>
+<h2>1. Problema — 1 minuto</h2>
+<p>&quot;Nosso sistema organiza eventos, participantes e inscrições. O foco é impedir duplicidade e excesso de vagas, preservando o histórico e os dados entre execuções.&quot;</p>
+<p>Mostre o README e a lista de funcionalidades. Diga que a aplicação é Java local, com menu de terminal, e que o objetivo é demonstrar OO e regras de negócio.</p>
+<h2>2. Modelos e UML — 2 minutos</h2>
+<p>Mostre Evento, EventoOnline, Participante e Inscricao.</p>
+<ul><li>EventoOnline herda Evento.</li><li>Inscricao liga pessoa e evento.</li><li>DadosSistema contém as coleções.</li><li>Serviço concentra regras; persistência só carrega/salva.</li></ul>
+<p>Mostre getDescricaoLocal e explique o polimorfismo.</p>
+<h2>3. A exigência de memória — 1 minuto</h2>
+<p>&quot;Na abertura, carregamos o arquivo uma vez. Durante a sessão, todas as consultas e alterações acontecem nas listas em memória. Só gravamos ao salvar ou sair.&quot;</p>
+<p>Aponte o construtor e salvar() do serviço. Mostre o teste espião.</p>
+<h2>4. Demonstração — 3 minutos</h2>
+<p>Use demonstracao.bat. Na primeira execução a oficina tem capacidade 2, Ana já está inscrita e Bruno/Carla estão cadastrados.</p>
+<p>Antes do ensaio, use uma base de demonstração nova. Se a base anterior já tiver sido alterada, escolha um arquivo novo por --dados com --demo. Não apague a base normal.</p>
+<h3>Sequência de opções para uma base demo recém-criada</h3>
+<table><tr><th>Passo</th><th>Digitação</th><th>Resultado</th></tr><tr><td>Listar eventos</td><td>1, depois 1</td><td>Oficina id 1, capacidade 2, uma vaga</td></tr><tr><td>Listar pessoas</td><td>2, depois 1</td><td>Ana 1, Bruno 2, Carla 3</td></tr><tr><td>Inscrever Bruno</td><td>3, 1, evento 1, pessoa 2</td><td>Inscrição id 2; oficina lotada</td></tr><tr><td>Repetir Bruno</td><td>3, 1, evento 1, pessoa 2</td><td>Duplicidade recusada</td></tr><tr><td>Tentar Carla</td><td>3, 1, evento 1, pessoa 3</td><td>Lotação recusada</td></tr><tr><td>Cancelar Ana</td><td>3, 3, inscrição 1, S</td><td>Uma vaga liberada</td></tr><tr><td>Inscrever Carla</td><td>3, 1, evento 1, pessoa 3</td><td>Inscrição criada</td></tr><tr><td>Relatório</td><td>3, 4, evento 1</td><td>Bruno e Carla ativos</td></tr><tr><td>Histórico</td><td>3, 2</td><td>Ana continua como cancelada</td></tr><tr><td>Salvar e sair</td><td>0</td><td>Arquivo atualizado</td></tr><tr><td>Reabrir demo</td><td>demonstracao.bat</td><td>Mesmo estado recuperado</td></tr></table>
+<p>Na tela principal, cada submenu retorna automaticamente depois de uma operação. As vírgulas na tabela representam linhas separadas, não devem ser digitadas.</p>
+<p>Para mostrar validação, informe uma letra no lugar de um número. Para mostrar data real, tente cadastrar com 31/02 e corrija para uma data futura.</p>
+<h2>5. Testes e encerramento — 1 minuto</h2>
+<p>Execute testar.bat, mostre as verificações e a mensagem final. Destaque os testes de memória, lotação e reabertura do arquivo.</p>
+<p>&quot;Separamos interface, regras e persistência. Uma melhoria futura pode trocar a interface, mantendo as regras. Nesta versão não há pagamento, autenticação ou site.&quot;</p>
+<h2>Preparação antes de ir para a sala</h2>
+<ul><li>Instalar/verificar JDK 17 e executar no computador usado na apresentação.</li><li>Baixar o repositório e guardar um ZIP offline.</li><li>Ensaiar com uma base demo nova e dados fictícios.</li><li>Conferir se o terminal usa UTF-8.</li><li>Confirmar se todos os membros conseguem explicar o fluxo completo.</li><li>Preencher nomes, contribuições e tarefas reais.</li><li>Conferir tema registrado, datas e formato da entrega no AVA.</li><li>Não depender de internet para a demonstração.</li></ul></section></body></html>

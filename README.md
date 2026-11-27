@@ -21,6 +21,7 @@ Trabalho de Laboratório de Programação II · Ciência da Computação · 2º 
 3. **Apresentar:** ensaie o [roteiro com demonstração](docs/APRESENTACAO.md).
 4. **Conferir a entrega:** use a [matriz dos requisitos](docs/REQUISITOS.md).
 5. **Organizar o grupo:** veja o [Kanban](docs/KANBAN.md).
+6. **Ler offline/imprimir:** [relatório do projeto em PDF](docs/RELATORIO.pdf) e [guia de estudo em PDF](docs/GUIA-DE-ESTUDO.pdf).
 
 ## Funcionalidades
 
@@ -149,6 +150,9 @@ Antes de editar, use git pull. Trabalhe em branch e abra pull request.
 O dono pode convidar integrantes em **Settings → Collaborators**; ler/clonar é público.
 
 ## Validação e escopo
+
+A suíte passou com **49 verificações**, no Windows e no GitHub Actions (Linux).
+[Detalhes da validação](docs/VALIDACAO.md).
 
 A suíte verifica regras, memória, persistência entre sessões, arquivos inválidos,
 falha de gravação e entradas do menu. Não exige dados pessoais.

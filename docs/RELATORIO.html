@@ -1,0 +1,127 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório — Sistema de Eventos Java Faculdade</title><style>@page{size:A4;margin:18mm}*{box-sizing:border-box}body{font:10.5pt/1.48 Arial,sans-serif;color:#1e293b}h1{font-size:23pt;color:#123252}h2{font-size:16pt;color:#0f766e;margin-top:24px}h3{font-size:12pt}table{width:100%;border-collapse:collapse;font-size:9pt;margin:14px 0}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left}th{background:#e2e8f0}tr{break-inside:avoid}pre{font:9pt/1.4 Consolas,monospace;white-space:pre-wrap;background:#f1f5f9;padding:12px;border:1px solid #cbd5e1}img{max-width:100%}a{color:#0f766e;overflow-wrap:anywhere}.cover{page-break-after:always;padding-top:45mm}.chapter{page-break-before:always}h1,h2,h3{break-after:avoid}.diagram{width:100%;max-height:230mm;object-fit:contain}.note{border-left:4px solid #0f766e;padding:10px;background:#f0fdfa}</style></head><body><section class="cover"><p>CIÊNCIA DA COMPUTAÇÃO · LABORATÓRIO DE PROGRAMAÇÃO II</p><h1>Sistema de Gerenciamento de Eventos Java Faculdade</h1><h2>Eventos, participantes e inscrições</h2><p>Relatório do projeto acadêmico · Java 17 · 2º período</p><p>Responsável pelo repositório: Murilo Siqueira Toledo</p><p>Demais integrantes e contribuições: preencher em EQUIPE.md.</p><p>Professor indicado no enunciado: Rober Marcone Rosi</p><p class="note">Carga única do arquivo, trabalho sobre objetos na memória e salvamento explícito/final.</p><p>O grupo deve revisar este relatório, preencher a equipe e confirmar as orientações da turma antes da entrega.</p></section><section class="chapter"><h1>Especificação e matriz de atendimento</h1>
+<h2>Problema</h2>
+<p>A organização de eventos precisa controlar pessoas, inscrições e vagas. O sistema centraliza cadastros e evita lotação e duplicidade, recuperando os objetos após fechar e reabrir. Interface local de terminal, não um site multiusuário.</p>
+<h2>Requisitos funcionais</h2>
+<table><tr><th>Código</th><th>Requisito</th><th>Implementação</th></tr><tr><td>RF01</td><td>Gerenciar eventos, com busca por título</td><td>SistemaEventos e menu Eventos</td></tr><tr><td>RF02</td><td>Diferenciar presencial/online</td><td>Evento e EventoOnline</td></tr><tr><td>RF03</td><td>Gerenciar participantes</td><td>Serviço e menu Participantes</td></tr><tr><td>RF04</td><td>Inscrever pessoa existente em evento existente</td><td>inscrever</td></tr><tr><td>RF05</td><td>Cancelar, liberar vaga e manter histórico</td><td>cancelarInscricao</td></tr><tr><td>RF06</td><td>Consultar histórico e relatório por evento</td><td>Menu Inscrições</td></tr><tr><td>RF07</td><td>Salvar/recuperar objetos</td><td>RepositorioArquivo</td></tr><tr><td>RF08</td><td>Validar entradas e mostrar erros claros</td><td>Modelos, serviço e menu</td></tr><tr><td>RF09</td><td>Trabalhar sobre coleções em memória</td><td>DadosSistema e SistemaEventos</td></tr></table>
+<h2>Matriz do PDF</h2>
+<p>Referência: PDF do professor, páginas 3 e 4, lido localmente. O PDF original não foi publicado no repositório.</p>
+<table><tr><th>Exigência</th><th>Evidência</th></tr><tr><td>JAVA</td><td>Aplicação em Java 17, sem frameworks</td></tr><tr><td>Especificação</td><td>Este documento e REGRAS-DE-NEGOCIO</td></tr><tr><td>Mockups</td><td>MOCKUPS.md e imagem</td></tr><tr><td>Diagrama de classes/UML</td><td>DIAGRAMA-DE-CLASSES.md, Mermaid e SVG</td></tr><tr><td>Gerenciamento/processo</td><td>Kanban com GitHub Issues e etiquetas</td></tr><tr><td>Classes comentadas</td><td>JavaDoc nas dez classes de produção</td></tr><tr><td>Mínimo quatro classes</td><td>Dez classes e uma interface</td></tr><tr><td>toString e equals em todas</td><td>Implementados; hashCode acompanha equals</td></tr><tr><td>Getters/setters necessários</td><td>Modelos; id não tem setter</td></tr><tr><td>Herança</td><td>EventoOnline extends Evento</td></tr><tr><td>Objetos em arquivo</td><td>Serializable e fluxos de objetos Java</td></tr><tr><td>Estado recuperado ao reabrir</td><td>Carga no início e teste real de reabertura</td></tr><tr><td>Menu claro</td><td>Principal com quatro opções e submenus</td></tr><tr><td>Entradas testadas</td><td>Testes do menu e validações</td></tr><tr><td>Pelo menos dois packages</td><td>Aplicação, modelo, serviço, persistência e UI</td></tr><tr><td>Bônus: erros</td><td>Exceções, carga inválida, falha ao salvar e mensagens</td></tr><tr><td>Bônus: elementos adicionais</td><td>Interface, testes, Actions, filtro de objetos e trava de arquivo</td></tr></table>
+<h2>Complementos informados pelo aluno</h2>
+<p>   listas em memória e salvamento explícito/final. Teste espião comprova 1 carga    e 0 gravações durante as operações.</p>
+<ul><li><strong>Regras de negócio do tema:</strong> vagas, duplicidade, datas, cancelamento e histórico.</li><li><strong>Não manipular dados no arquivo durante as operações:</strong> uma carga inicial,</li></ul>
+<h2>Não funcionais</h2>
+<ul><li>JDK 17+, sem dependências externas.</li><li>UTF-8 e mensagens em português.</li><li>Dados pessoais fora do Git.</li><li>Separar interface, regras e persistência.</li><li>Preservar arquivo inválido e impedir duas sessões na mesma base.</li></ul>
+<h2>Pontos a confirmar</h2>
+<p>  Confirmem com o professor; o projeto não resolve essa divergência.</p>
+<ul><li>A página 2 diz <strong>no máximo 5 integrantes</strong>. A página 3 diz <strong>mínimo 5 e máximo 6</strong>.</li></ul>
+<p>  Confirmem as datas atuais no AVA.</p>
+<ul><li>A página 4 cita <strong>23/11</strong> para iteração e <strong>30/11</strong> para apresentação, sem ano.</li></ul>
+<p>  se a turma exige uma ferramenta específica.</p>
+<ul><li>Trello aparece como exemplo. Aqui usamos Kanban com GitHub Issues; confirmem</li></ul>
+<ul><li>Registrar tema/equipe na planilha e confirmar que o tema não repete outro grupo.</li><li>Preencher nomes e contribuições reais antes da entrega.</li><li>Envio ao AVA e registro da equipe não foram feitos automaticamente.</li></ul>
+<h2>Critérios de aceite</h2>
+<ul><li>Lotar evento e recusar inscrição excedente sem alterar a lista.</li><li>Recusar inscrição ativa repetida.</li><li>Cancelar e liberar vaga.</li><li>Cadastrar sem alterar o arquivo até salvar.</li><li>Reabrir e recuperar objetos e subclasses.</li><li>Recusar texto como número e datas impossíveis, mantendo o menu utilizável.</li><li>Rejeitar base inválida sem sobrescrever o original.</li></ul></section><section class="chapter"><h1>Regras de negócio</h1>
+<p>Uma regra de negócio decide o que o sistema de eventos permite ou impede. O menu solicita a operação; o serviço decide se ela é permitida.</p>
+<table><tr><th>Regra</th><th>Decisão</th><th>Método</th></tr><tr><td>RN01</td><td>Só inscrever pessoa e evento cadastrados</td><td>inscrever</td></tr><tr><td>RN02</td><td>Uma inscrição ativa por pessoa/evento</td><td>inscrever</td></tr><tr><td>RN03</td><td>Não exceder capacidade</td><td>inscrever</td></tr><tr><td>RN04</td><td>Não inscrever em evento iniciado/passado</td><td>exigirDataFutura</td></tr><tr><td>RN05</td><td>Cancelar libera vaga e mantém registro</td><td>cancelarInscricao</td></tr><tr><td>RN06</td><td>Reinscrição após cancelar cria outro registro</td><td>inscrever</td></tr><tr><td>RN07</td><td>Capacidade não fica abaixo das inscrições ativas</td><td>editarEvento</td></tr><tr><td>RN08</td><td>E-mail único sem diferenciar maiúsculas</td><td>exigirEmailUnico</td></tr><tr><td>RN09</td><td>Não excluir pessoa/evento com histórico, nem cancelado</td><td>removerEvento/removerParticipante</td></tr></table>
+<h2>Exemplo para explicar em sala</h2>
+<p>Uma oficina tem capacidade 2. Ana se inscreve: sobra 1 vaga. Bruno se inscreve: sobra 0. Carla tenta entrar: o sistema recusa. Ana cancela: volta 1 vaga. Carla agora pode se inscrever. O cancelamento de Ana continua no histórico.</p>
+<p>A contagem percorre a lista de inscrições <strong>na memória</strong> e só considera as ativas.</p>
+<h2>Decisões do escopo</h2>
+<p>Cadastrar/editar evento exige data futura. Eventos carregados podem estar no passado e continuam consultáveis. Cancelamento após a data é permitido como correção administrativa; não há política de reembolso.</p>
+<p>O tipo do evento é fixado no cadastro. A edição preserva presencial/online.</p>
+<p>E-mail usa validação básica de formato, não verifica existência da caixa postal. Link é HTTPS válido sintaticamente; o sistema não cria nem visita reuniões.</p>
+<h2>Evitar alterações parciais</h2>
+<p>Inscrever verifica existência, data, duplicidade e capacidade <strong>antes</strong> de adicionar o objeto. Editar cria um novo objeto válido antes de substituir o anterior. Uma operação recusada não ocupa vaga nem altera a capacidade anterior.</p></section><section class="chapter"><h1>Memória e arquivo</h1>
+<h2>Conceito central</h2>
+<p><strong>RAM:</strong> objetos e listas usados nesta execução, temporários.   <strong>Arquivo:</strong> uma cópia persistente dos objetos, que permanece após fechar.</p>
+<p>Fluxo: arquivo → carga única → memória → salvar → arquivo.</p>
+<h2>1. Ao iniciar</h2>
+<p>Aplicacao cria o repositório e o passa ao serviço. No construtor de SistemaEventos:</p>
+<pre>dados = repositorio.carregar();</pre>
+<p>Esse é o único carregamento da sessão.</p>
+<h2>2. Ao trabalhar</h2>
+<p>O cadastro de participante usa:</p>
+<pre>dados.getParticipantes().add(novo);
+alterado = true;</pre>
+<p>Não abre arquivo. Consultas e regras também percorrem as coleções em memória. Nenhum método de cadastro/edição/inscrição chama carregar() ou salvar().</p>
+<h2>3. Ao salvar ou sair</h2>
+<p>Somente o método salvar() do serviço chama:</p>
+<pre>repositorio.salvar(dados);
+alterado = false;</pre>
+<p>A serialização transforma objetos em bytes. A interface e as regras não precisam saber o formato do arquivo.</p>
+<h2>Como provar</h2>
+<p>Execute testar.bat e abra testarRegrasEMemoria em TesteSistema.java. O RepositorioEspiao conta chamadas. Após operações: <strong>1 carga, 0 gravações</strong>. Após salvar(): <strong>1 gravação</strong>.</p>
+<p>O teste real de persistência também verifica que o arquivo ainda não existe depois dos cadastros e antes de salvar.</p>
+<h2>Perguntas comuns</h2>
+<p><strong>Se apagar o arquivo com o sistema aberto?</strong> Os objetos já estão na memória; as consultas não dependem do arquivo. Um salvamento posterior tentará gravá-los. Não faça isso como rotina.</p>
+<p><strong>Se salvar falhar?</strong> O menu mostra o erro e continua; as alterações permanecem na memória e a sessão continua marcada como alterada.</p>
+<p><strong>Se faltar energia ou fechar à força?</strong> Mudanças não salvas podem ser perdidas. Use Salvar durante o trabalho e Salvar e sair no final.</p>
+<p><strong>Por que existe .lock?</strong> É apenas uma trava para impedir sessões concorrentes na mesma base. Não contém nem consulta cadastros. Não contraria o trabalho em memória.</p>
+<p><strong>Por que binário?</strong> O requisito pede objetos em arquivo. A serialização Java preserva o grafo de objetos e o tipo EventoOnline. Não é um banco de dados.</p>
+<h2>Limitações</h2>
+<p>O formato depende das classes e do serialVersionUID. Alterações incompatíveis podem impedir a carga. Não há migração automática ou edição manual do binário. Um arquivo inválido é preservado e a abertura falha com mensagem.</p></section><section class="chapter"><h1>Diagrama de classes</h1><img class="diagram" src="../assets/diagrama-classes.svg"><p>Visão resumida. Fonte detalhada e editável: DIAGRAMA-DE-CLASSES.md e diagrama-classes.mmd.</p></section><section class="chapter"><h1>Mockups e interface</h1><img src="../assets/mockup.svg"><h1>Mockups de terminal</h1>
+<p>A interface escolhida é de terminal porque o PDF exige menu, não interface gráfica. Estes mockups mostram conteúdo e navegação. A saída real pode variar com os cadastros.</p>
+<h2>Tela principal</h2>
+<pre>=== SISTEMA DE EVENTOS E INSCRIÇÕES ===
+1 - Eventos
+2 - Participantes
+3 - Inscrições e relatório
+4 - Salvar
+0 - Salvar e sair
+[Há alterações apenas na memória]
+Opção: _</pre>
+<h2>Eventos</h2>
+<pre>EVENTOS: 1 Listar | 2 Cadastrar | 3 Editar | 4 Remover | 5 Buscar | 0 Voltar
+Opção: 2
+Tipo: 1 Presencial | 2 Online: 1
+Título: Oficina Java
+Data e hora (dd/MM/aaaa HH:mm): [data futura]
+Capacidade (1 a 10000): 2
+Local: Laboratório 2
+Criado na memória: 1 | Oficina Java | ...</pre>
+<h2>Participantes</h2>
+<pre>PARTICIPANTES: 1 Listar | 2 Cadastrar | 3 Editar | 4 Remover | 0 Voltar
+Opção: 2
+Nome: Ana Exemplo
+E-mail: ana@example.com
+Criado na memória: 1 | Ana Exemplo | ana@example.com</pre>
+<h2>Inscrição e erro de negócio</h2>
+<pre>INSCRIÇÕES: 1 Inscrever | 2 Listar histórico | 3 Cancelar | 4 Relatório do evento | 0 Voltar
+Opção: 1
+Id do evento: 1
+Id do participante: 3
+Não foi possível: Evento lotado. Nenhuma inscrição foi criada.</pre>
+<h2>Cancelamento e relatório</h2>
+<pre>Opção: 3
+Id da inscrição: 1
+Confirma? Digite S para confirmar: S
+Cancelada. A vaga foi liberada na memória.
+
+RELATÓRIO: 1 | Oficina Java | ... | capacidade: 2
+Ativas: 1 | Vagas: 1
+ - 2 | Bruno Exemplo | bruno@example.com</pre>
+<h2>Fluxo</h2>
+<p>Principal → submenu → operação → mensagem → principal.   Cancelar confirmação com qualquer resposta diferente de S não altera os dados.   Opção 4 salva e continua; opção 0 salva e sai.</p></section><section class="chapter"><h1>Validação da entrega</h1>
+<h2>Ambiente local</h2>
+<ul><li>Windows x64; JDK Eclipse Temurin 17, preparado sem alterar o Java padrão.</li><li>Compilação com --release 17, UTF-8 e -Xlint:all, sem avisos.</li><li>49 verificações Java aprovadas.</li><li>JAR testado em processos separados: criar demonstração, sair, reabrir e recuperar dados.</li><li>Segunda sessão na mesma base recusada por trava de arquivo.</li><li>Argumento desconhecido retorna erro de uso.</li><li>Testes usam apenas dados fictícios e diretórios temporários.</li></ul>
+<h2>Execução independente no GitHub</h2>
+<p>Suíte aprovada em Linux, JDK 17, no workflow: https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/actions/runs/46071427518</p>
+<h2>O que o teste de memória garante</h2>
+<p>O RepositorioEspiao conta uma carga na abertura. Depois de criar, consultar, editar, inscrever e cancelar, continua com zero gravações. Salvar explicitamente aumenta o contador para um. Não há arquivo consultado no caminho dessas regras.</p>
+<h2>Falhas importantes cobertas</h2>
+<p>E-mail duplicado, nome/e-mail inválidos, capacidade zero, data passada, link não HTTPS, evento/pessoa inexistente, inscrição ativa duplicada, lotação, cancelamento repetido, redução de capacidade inválida, exclusão com histórico, edição com e-mail repetido, falha de gravação e arquivo corrompido.</p>
+<p>A suíte também confere cópias nas consultas, equals/hashCode, preservação da subclasse online, cancelamento persistido, entrada inválida e fim de entrada.</p>
+<h2>Limites da validação</h2>
+<p>A aprovação dos testes não substitui revisão do grupo nem garante nota. Ensaio no computador da sala, cadastro da equipe/tema, datas e envio ao AVA permanecem como tarefas humanas, registradas nas issues.</p><h1>Kanban do grupo</h1>
+<p>O software de gestão é o GitHub Issues. As etiquetas representam as etapas; não foi criado um quadro GitHub Projects nem um Trello externo.</p>
+<h2>Fluxo</h2>
+<p><strong>Backlog → Em andamento → Revisão → Concluído</strong></p>
+<table><tr><th>Etapa</th><th>Etiqueta</th><th>Como usar</th></tr><tr><td>Backlog</td><td>kanban:backlog</td><td>Planejado, sem responsável confirmado</td></tr><tr><td>Em andamento</td><td>kanban:em-andamento</td><td>Integrante assumiu e está fazendo</td></tr><tr><td>Revisão</td><td>kanban:revisao</td><td>Outro integrante precisa testar/revisar</td></tr><tr><td>Concluído</td><td>kanban:concluido</td><td>Entrega verificada, com evidência</td></tr></table>
+<h2>Tarefas reais</h2>
+<table><tr><th>Issue</th><th>Tarefa</th><th>Estado</th></tr><tr><td><a href="https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/issues/1">#1</a></td><td>Implementar modelos e regras de eventos e inscrições</td><td>Concluído</td></tr><tr><td><a href="https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/issues/2">#2</a></td><td>Garantir carga única e operações em memória</td><td>Concluído</td></tr><tr><td><a href="https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/issues/3">#3</a></td><td>Implementar menu, validações e testes</td><td>Concluído</td></tr><tr><td><a href="https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/issues/4">#4</a></td><td>Documentar UML, mockups e estudo para apresentação</td><td>Concluído</td></tr><tr><td><a href="https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/issues/5">#5</a></td><td>Revisar o código em grupo e distribuir responsabilidades</td><td>Backlog</td></tr><tr><td><a href="https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/issues/6">#6</a></td><td>Confirmar integrantes, tema e orientações com o professor</td><td>Backlog</td></tr><tr><td><a href="https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/issues/7">#7</a></td><td>Ensaiar apresentação e preparar entrega no AVA</td><td>Backlog</td></tr></table>
+<h2>Como o grupo usa</h2>
+<ul><li>Escolha uma tarefa aberta, combine um responsável e registre no corpo da issue.</li><li>Troque a etiqueta para em-andamento e remova a anterior.</li><li>Ao terminar, registre o commit/PR e mova para revisão.</li><li>Após revisão/teste, use concluido e feche a issue.</li><li>Não declare contribuição ou participação que não ocorreu.</li></ul>
+<p><a href="https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/issues">Pendências</a> · <a href="https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/issues?q=is%3Aissue+is%3Aclosed">Concluídas</a> · <a href="https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/commits/main/">Commits</a></p>
+<h2>Estimativa de trabalho — referência de 20 horas</h2>
+<table><tr><th>Bloco</th><th>Estimativa</th></tr><tr><td>Especificação e planejamento</td><td>2 h</td></tr><tr><td>Modelos e herança</td><td>3 h</td></tr><tr><td>Regras de negócio</td><td>5 h</td></tr><tr><td>Persistência</td><td>3 h</td></tr><tr><td>Menu/validações</td><td>3 h</td></tr><tr><td>Testes/documentação</td><td>2 h</td></tr><tr><td>Ensaio e ajustes</td><td>2 h</td></tr></table>
+<p>São estimativas de planejamento, não horas efetivamente cumpridas pelos integrantes.</p></section></body></html>
