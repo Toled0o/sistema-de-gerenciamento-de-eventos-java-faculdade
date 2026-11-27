@@ -48,6 +48,10 @@ O teste testarRegrasEMemoria utiliza um repositório espião: depois das operaç
 confere **1 carga e 0 gravações**. Após salvar, confere **1 gravação**.
 [Entenda com exemplos](docs/MEMORIA-E-ARQUIVO.md).
 
+## Baixar a versão completa
+
+[Baixar ZIP com código, PDFs e JAR](https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/releases/download/v1.0.0/projeto-completo.zip) · [Todos os arquivos da versão 1.0.0](https://github.com/Toled0o/sistema-de-gerenciamento-de-eventos-java-faculdade/releases/tag/v1.0.0)
+
 ## Instalação no Windows
 
 Instale um **JDK 17 ou superior**, como o [Eclipse Temurin](https://adoptium.net/temurin/releases/?version=17),
