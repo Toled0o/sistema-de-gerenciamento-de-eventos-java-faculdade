@@ -1,0 +1,83 @@
+classDiagram
+    Evento <|-- EventoOnline
+    RepositorioDados <|.. RepositorioArquivo
+    Aplicacao ..> RepositorioArquivo : cria
+    Aplicacao ..> SistemaEventos : cria
+    Aplicacao ..> MenuConsole : cria
+    MenuConsole --> SistemaEventos : solicita operações
+    SistemaEventos --> RepositorioDados : carga inicial e salvar
+    SistemaEventos *-- DadosSistema : mantém na memória
+    SistemaEventos ..> RegraNegocioException : lança
+    DadosSistema "1" *-- "0..*" Evento : contém
+    DadosSistema "1" *-- "0..*" Participante : contém
+    DadosSistema "1" *-- "0..*" Inscricao : contém
+    Inscricao "0..*" --> "1" Evento : eventoId
+    Inscricao "0..*" --> "1" Participante : participanteId
+    RuntimeException <|-- RegraNegocioException
+
+    class Aplicacao {
+        +main(args) void
+    }
+    class MenuConsole {
+        -SistemaEventos sistema
+        -Scanner entrada
+        -PrintStream saida
+        +executar() void
+    }
+    class SistemaEventos {
+        -RepositorioDados repositorio
+        -DadosSistema dados
+        -boolean alterado
+        +cadastrarEvento(...) Evento
+        +editarEvento(...) void
+        +cadastrarParticipante(...) Participante
+        +editarParticipante(...) void
+        +inscrever(eventoId, participanteId) Inscricao
+        +cancelarInscricao(id) void
+        +totalAtivas(eventoId) int
+        +vagasDisponiveis(eventoId) int
+        +salvar() void
+    }
+    class RepositorioDados {
+        <<interface>>
+        +carregar() DadosSistema
+        +salvar(dados) void
+    }
+    class RepositorioArquivo {
+        -Path caminho
+        +carregar() DadosSistema
+        +salvar(dados) void
+    }
+    class DadosSistema {
+        -List~Evento~ eventos
+        -List~Participante~ participantes
+        -List~Inscricao~ inscricoes
+    }
+    class Evento {
+        -int id
+        -String titulo
+        -LocalDateTime dataHora
+        -int capacidade
+        -String local
+        +getDescricaoLocal() String
+    }
+    class EventoOnline {
+        -String link
+        +getDescricaoLocal() String
+    }
+    class Participante {
+        -int id
+        -String nome
+        -String email
+    }
+    class Inscricao {
+        -int id
+        -int eventoId
+        -int participanteId
+        -LocalDateTime criadaEm
+        -boolean ativa
+        +cancelada() Inscricao
+    }
+    class RegraNegocioException {
+        +RegraNegocioException(mensagem)
+    }
