@@ -1,0 +1,11 @@
+/build/
+/dist/
+/dados/
+/.tools/
+*.class
+*.dat
+*.dat.lock
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
